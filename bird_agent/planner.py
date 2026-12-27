@@ -30,6 +30,7 @@ PLANNER_USER = "<planner user prompt: %(schema)s %(task)s %(cases)s>"
 CASES = "<retrieved episodes: %(positive)s %(negative)s>"
 POSITIVE_CASE = "<one positive example: %(same_db)s %(question)s %(sql)s>"
 NEGATIVE_CASE = "<one negative example: %(same_db)s %(question)s %(sql)s>"
+NOTE = "<line added to a negative example that has a note: %(note)s>"
 SAME_DB = "<mark of an episode about the database being queried>"
 NO_CASES = "<text shown when no episode is retrieved>"
 EMPTY_GROUP = "<text shown for a group without examples>"
@@ -49,7 +50,10 @@ def format_cases(retrieved) -> str:
         if label_pos:
             pos.append(POSITIVE_CASE % case)
         else:
-            neg.append(NEGATIVE_CASE % case)
+            body = NEGATIVE_CASE % case
+            if e.get("note"):
+                body += NOTE % {"note": str(e["note"])[:200]}
+            neg.append(body)
     return CASES % {"positive": "\n".join(pos) if pos else EMPTY_GROUP,
                     "negative": "\n".join(neg) if neg else EMPTY_GROUP}
 

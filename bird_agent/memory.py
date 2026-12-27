@@ -67,16 +67,18 @@ class EpisodeMemory:
         for sim, e in scored[:k]:
             out.append({
                 "task_id": e["task_id"], "task_desc": e["task_desc"], "code": e["code"],
+                "note": e.get("note") if self.arm == "lucid" else None,
                 "_sim": round(sim, 3),
                 "_eff": round(self.stored_reward(e), 3),
                 "_same_db": (e.get("db_id") == db_id),
             })
         return out
 
-    def add(self, task_id, task_desc, db_id, plan, sql, self_score, answer_free_score=None):
+    def add(self, task_id, task_desc, db_id, plan, sql, self_score, answer_free_score=None, note=None):
         self.experiences.append({
             "task_id": task_id, "task_desc": task_desc, "db_id": db_id,
             "plan": plan, "code": sql,
             "self_score": float(self_score),
             "answer_free_score": (None if answer_free_score is None else float(answer_free_score)),
+            "note": note,
         })

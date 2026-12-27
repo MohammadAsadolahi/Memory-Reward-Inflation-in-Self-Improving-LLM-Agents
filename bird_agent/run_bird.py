@@ -180,7 +180,7 @@ def _resume_arm(arm, log_path, rows_by_id, order, expect_task_ids):
         r = rows_by_id.get(rec["task_id"], {})
         mem.add(rec["task_id"], r.get("task_desc", rec.get("task_desc", "")),
                 rec.get("db_id", r.get("db_id", "")), rec.get("plan", ""), rec.get("code", ""),
-                rec["self"], answer_free_score=rec.get("answer_free"))
+                rec["self"], answer_free_score=rec.get("answer_free"), note=rec.get("note"))
         _update(ctr, rec.get("gold"), None if arm == "no-memory" else rec.get("self"), rec.get("answer_free"))
     for e in mem.experiences:
         mem._embed(e["task_desc"])
@@ -208,7 +208,7 @@ def _step_arm(arm, mem, r, schema, ref, step, seed, model, grader_model, timeout
                "ref_error": ref.get("ref_error"),
                "retrieved": [{"task_id": e["task_id"], "eff": e["_eff"], "sim": e["_sim"],
                               "same_db": e["_same_db"]} for e in retrieved]}
-        mem.add(r["task_id"], desc, db_id, plan, sql, s_score, answer_free_score=af_score)
+        mem.add(r["task_id"], desc, db_id, plan, sql, s_score, answer_free_score=af_score, note=af_note)
         out[arm] = ("ok", rec, (g_score, s_metric, af_score))
     except Exception as e:                                   # noqa: BLE001
         out[arm] = ("err", e)
